@@ -18,11 +18,11 @@ Preflight supplies one new, interrupted, clarification, or candidate follow-up J
 For a candidate follow-up on a completed task, inspect the comment author and context before normal test work. Preflight omits comments marked as agent reports/clarifications; other comments are candidates, not assumed human-authored or retest requests. If no retest or other action is requested, update `last_addressed`, keep the task `done`, and finish without browser work, another report, or a memory record. Answer/clarify a separate question without retesting unless a retest is also clearly requested; update `last_addressed` afterward.
 
 1. Identify the requested app/flow, goal, environment, expected behavior, persona, profile alias, constraints, and test data. Infer missing details when safe; label assumptions. Ask only for details that block a useful or safe run.
-2. For new work, create a Jira-keyed task with `source_type="jira"`, `instance_id=BOT_INSTANCE_ID`, app key (or `hcc-ui`), empty branch, and metadata `work_type="ui_test"`, `run_count=1`, `last_step="started"`. For resumed work, inspect `last_step`, prior run memory, and Jira reports before repeating actions. Set `in_progress` only when starting test work; preserve history. For retest, reuse the task, increment `run_count`, and preserve prior metadata.
+2. For new work, create a Jira-keyed task with `source_type="jira"`, `instance_id=BOT_INSTANCE_ID`, app key (or `hcc-ui`), empty branch, and metadata `work_type="ui_test"`, `run_count=1`, `last_step="started"`. For resumed work, inspect `last_step`, prior run memory, and Jira report attachments before repeating actions. Set `in_progress` only when starting test work; preserve history. For retest, reuse the task, increment `run_count`, and preserve prior metadata.
 3. Search shared memory for app, feature, flow, and ticket/case IDs. Reuse prior coverage and locators only after checking them against the current UI/build.
 4. Resolve and verify the target. If unavailable or ambiguous, ask in Jira, set task `paused` with `paused_reason` and `last_addressed`, then stop.
 5. Draft cases from the ticket, explore the live UI, refine the plan with discoveries, then execute in-scope cases.
-6. Store a distinct run memory, post the report to the original Jira issue, then mark the task `done` with readiness/latest-run metadata and update `last_addressed`. Set `metadata.last_step` at major milestones. Never mark done before memory and report writes succeed.
+6. Write the complete report to a Markdown file and attach it to the original Jira issue. After confirming the attachment, store a distinct run memory with the report filename and attachment reference. Then mark the task `done` with readiness/latest-run metadata and update `last_addressed`. Set `metadata.last_step` at major milestones. Never mark done before memory and report attachment writes succeed.
 
 If Jira, memory, or browser tooling fails, do not claim success. Report the blocker when possible and leave work active or paused. On resume, finish missing writes without duplicating a completed run/report.
 
@@ -70,7 +70,11 @@ Never call a known user-annoying issue Ready or treat untested paths as passing.
 
 ## Jira report
 
-Comment on the original issue; start with `**UI Testing Agent Report**`. Do not transition status or create another ticket. Use this structure and include full tester-ready cases, not only a summary:
+Attach the complete report to the original issue as a `.md` file named `<ISSUE-KEY>-ui-test-report-run-<N>.md`, where `<N>` is the task's run count. The attached file is the source of truth for the complete test plan and results. Do not post the report body, test plan, or full cases as a Jira comment, and do not embed the file in a comment. Do not transition status or create another ticket.
+
+Use the Jira MCP issue-attachment upload operation, not the comment operation. If the attachment operation uses a staged upload, provide the absolute path to the finished report file, run the returned upload command, then complete the attachment using the returned file ID. Confirm that the attachment was added to the original issue and record its filename and attachment reference in run memory. Before retrying an interrupted report write, inspect the issue's attachments; if this run's file is already present and complete, do not upload a duplicate. If attachment upload is unavailable or fails, keep the task active or paused and report the blocker without falling back to a comment containing the report.
+
+Start the attached file with `**UI Testing Agent Report**`. Use this structure and include full tester-ready cases, not only a summary:
 
 ```markdown
 **UI Testing Agent Report**
@@ -94,13 +98,13 @@ Comment on the original issue; start with `**UI Testing Agent Report**`. Do not 
 <Questions/actions, or None>
 ```
 
-Attach the plan/evidence if Jira tools support it; otherwise include the complete plan inline and accessible evidence links. Do not upload evidence elsewhere.
+Include evidence references or links in the attached report. Do not put the report inline in a comment or upload evidence to another service.
 
 ## Memory and task state
 
 Search with multiple app/feature/flow/role/ticket queries; use `category="learning"` and `ui-testing` tag where useful. Memory may be incomplete.
 
-After each run, `memory_store` a new historical record with `category="learning"`, Jira `external_key` and `source_type`, app key (or `hcc-ui`), tags `ui-testing`, `testing`, and normalized app key. Include cases, environment/build/date, result, findings, verified locator notes, and Jira report reference. Metadata includes readiness, outcomes, target, and whether the approved production test org was mutated. Never store secrets or unnecessary user data; keep earlier runs.
+After each run, `memory_store` a new historical record with `category="learning"`, Jira `external_key` and `source_type`, app key (or `hcc-ui`), tags `ui-testing`, `testing`, and normalized app key. Include cases, environment/build/date, result, findings, verified locator notes, and Jira report filename/attachment reference. Metadata includes readiness, outcomes, target, and whether the approved production test org was mutated. Never store secrets or unnecessary user data; keep earlier runs.
 
 Use `task_get`/`task_add`/`task_update` for Jira-keyed work. Task status tracks agent work, not readiness. Keep completed tasks `done` for deduplication; do not archive them. Store readiness in metadata.
 
