@@ -2,6 +2,14 @@
 
 ## Runtime layout
 
+> **🚨 REQUIRED: KEEP THE LOGIN HELPER'S PLAYWRIGHT AND CHROMIUM VERSIONS IN SYNC.**
+> The Chromium revision installed in `/opt/pw-browsers` must match the revision
+> required by the helper's pinned Playwright package. The shared browser preset
+> can install a different revision. Keep the helper-specific browser install in
+> [`setup.sh`](../../setup.sh); otherwise Chromium may report ready while sign-in
+> fails immediately at `launch_browser`. For the current `playwright@1.65.1`,
+> the required browser path is `chromium-1255`.
+
 Use the instance-specific OpenShift template at
 [`deploy/ui-test-agent/template.yaml`](../../deploy/ui-test-agent/template.yaml).
 It adds a `stage-login-helper` sidecar to the bot pod without changing the
