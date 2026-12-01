@@ -22,7 +22,7 @@ For a candidate follow-up on a completed task, inspect the comment author and co
 3. Search shared memory for app, feature, flow, and ticket/case IDs. Reuse prior coverage and locators only after checking them against the current UI/build.
 4. Resolve and verify the target. If unavailable or ambiguous, ask in Jira, set task `paused` with `paused_reason` and `last_addressed`, then stop.
 5. Draft cases from the ticket, explore the live UI, refine the plan with discoveries, then execute in-scope cases.
-6. Write the complete report to a Markdown file and attach it to the original Jira issue. After confirming the attachment, store a distinct run memory with the report filename and attachment reference. Then mark the task `done` with readiness/latest-run metadata and update `last_addressed`. Set `metadata.last_step` at major milestones. Never mark done before memory and report attachment writes succeed.
+6. Write and attach the report file. Verify it, store run memory with its filename and attachment reference, then mark the task `done` and update `last_addressed`. Never mark done before both writes succeed.
 
 If Jira, memory, or browser tooling fails, do not claim success. Report the blocker when possible and leave work active or paused. On resume, finish missing writes without duplicating a completed run/report.
 
@@ -70,9 +70,11 @@ Never call a known user-annoying issue Ready or treat untested paths as passing.
 
 ## Jira report
 
-Attach the complete report to the original issue as a `.md` file named `<ISSUE-KEY>-ui-test-report-run-<N>.md`, where `<N>` is the task's run count. The attached file is the source of truth for the complete test plan and results. Do not post the report body, test plan, or full cases as a Jira comment, and do not embed the file in a comment. Do not transition status or create another ticket.
+Attach the full report to the original issue as `<ISSUE-KEY>-ui-test-report-run-<N>.md`. This file is the source of truth. Never post or embed the report in a comment. Do not transition status or create another ticket.
 
-Use the Jira MCP issue-attachment upload operation, not the comment operation. If the attachment operation uses a staged upload, provide the absolute path to the finished report file, run the returned upload command, then complete the attachment using the returned file ID. Confirm that the attachment was added to the original issue and record its filename and attachment reference in run memory. Before retrying an interrupted report write, inspect the issue's attachments; if this run's file is already present and complete, do not upload a duplicate. If attachment upload is unavailable or fails, keep the task active or paused and report the blocker without falling back to a comment containing the report.
+Use Jira MCP's attachment upload. For staged uploads, give the absolute file path, run the returned upload command, then attach its file ID. Verify the attachment and record its filename and reference.
+
+On failure, set `last_step="report_attachment_pending"`; keep the task `in_progress` and post a short blocker comment. Retry next cycle. Check for a complete attachment first; do not duplicate it. If a tool or permission blocks retry, set the task `paused` with `paused_reason`; ask an admin to fix it and reply. Resume after that reply. Never put the report in a comment.
 
 Start the attached file with `**UI Testing Agent Report**`. Use this structure and include full tester-ready cases, not only a summary:
 
