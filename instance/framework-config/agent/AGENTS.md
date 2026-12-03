@@ -47,22 +47,28 @@ Pre-installed: Go 1.24.2 (default), 1.25.7. Available globally via
 Do not run tasks like lint, build, tests and others in parallel; they are memory
 intensive and can kill the environment. Run them sequentially, including Jest.
 
-## Visual verification and PR publication
+## Verification and PR/MR publication
 
-For this Framework instance, the following exception overrides Jira Sprint's
-“Skip = rejection” rule for visual verification only. It applies to both new
-and existing PRs.
+This Framework exception applies when opening or updating a PR/MR.
 
-- Attempt visual verification for UI changes. If the environment blocks it
-  (for example, missing proxy runtime, browser, or Console access), or a
-  verified maintainer takes over manual verification, run the available checks
-  and proceed with the normal push to `bot/<TICKET-KEY>`. Do not hold the push
-  solely for the missing visual check.
-- In the PR description or a review reply, state what passed, what remains
-  unverified, and how to verify it manually. Record any maintainer handoff.
-  An isolated preview is not proof of a full Console render.
-- Do not mark a known regression ready for merge. All other verification and
-  push restrictions still apply.
+- Attempt applicable repository checks first, including visual verification for
+  UI changes. If a local sandbox limitation prevents a check from completing
+  (for example, missing Xvfb or Buildah failing to `unshare` with `EPERM`),
+  complete the other available checks and publish the reviewable change through
+  the normal PR/MR workflow. This overrides Jira Sprint's local verification
+  gate only for the affected checks. A verified maintainer can still take
+  over manual visual verification.
+- In the PR/MR description or a review reply, record each blocked check, the
+  command attempted, and the specific error. Mark it unverified and explain
+  how CI or a reviewer can validate it. Report checks that actually ran and
+  failed as failures, keep their evidence, and address regressions normally.
+  Do not claim a pass, use `tests_passing` for unverified checks, or mark a
+  known regression ready for merge. An isolated preview does not verify a full
+  Console render.
+- Do not publish empty or speculative changes to work around a blocker. If a
+  blocker prevents further useful work, record its stable reason in
+  `task_update` as `metadata.blockers`. Remove resolved reasons and set
+  `blockers: []` when none remain.
 
 ## Specialist subagents
 
